@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Exam period{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Exam period</h1>
+    <p>{{ days[0] | day }} to {{ days[-1] | day }}, {{ days | length * 2 }} slots</p>
+  </div>
+</div>
+
+<form method="post" class="panel fields">
+  <input type="hidden" name="token" value="{{ token }}">
+  <label>Exam name <input name="exam_name" value="{{ settings.exam_name }}" required maxlength="60"></label>
+  <label>First day <input name="start_date" type="date" value="{{ settings.start_date }}" required></label>
+  <label>Number of exam days <input name="num_days" type="number" min="1" max="30" value="{{ settings.num_days }}" required></label>
+  <button class="primary">Save</button>
+</form>
+
+<section class="panel">
+  <h2>Holidays</h2>
+  <p>Sundays and these dates are left out.</p>
+  <table class="list">
+    <tbody>
+      {% for h in holidays %}
+      <tr>
+        <td>{{ h.holiday_date | day }}</td><td>{{ h.reason }}</td>
+        <td class="right">
+          <form method="post" action="{{ url_for('admin.delete_holiday', day=h.holiday_date) }}">
+            <input type="hidden" name="token" value="{{ token }}">
+            <button class="link">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td>No holidays added.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <form method="post" action="{{ url_for('admin.add_holiday') }}" class="fields">
+    <input type="hidden" name="token" value="{{ token }}">
+    <label>Date <input name="holiday_date" type="date" required></label>
+    <label>Reason <input name="reason" required maxlength="60"></label>
+    <button>Add holiday</button>
+  </form>
+</section>
+{% endblock %}

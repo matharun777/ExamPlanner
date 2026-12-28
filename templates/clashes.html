@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Clash table{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Clash table</h1>
+    <p>Each number is how many students take both courses. Those two papers cannot share a slot.</p>
+  </div>
+</div>
+
+{% if order %}
+<dl class="figures">
+  <div><dt>Courses</dt><dd>{{ order | length }}</dd></div>
+  <div><dt>Clashing pairs</dt><dd>{{ graph.edge_count() }}</dd></div>
+  <div><dt>Share of all pairs</dt><dd>{{ (100 * graph.density()) | round | int }}%</dd></div>
+  <div><dt>Slots needed</dt><dd>{{ slots_needed }}</dd></div>
+</dl>
+
+<div class="panel">
+  <div class="scroll">
+  <table class="matrix">
+    <thead>
+      <tr><th></th>{% for c in order %}<th scope="col" title="{{ titles[c] }}"><span>{{ c }}</span></th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for a in order %}
+      <tr>
+        <th scope="row" title="{{ titles[a] }}">{{ a }}</th>
+        {% for b in order %}
+        {% set n = graph.common_students(a, b) %}
+        {% if a == b %}<td class="self"></td>
+        {% elif n %}<td class="{{ 'many' if n >= 20 else ('some' if n >= 5 else 'few') }}" title="{{ a }} and {{ b }}: {{ n }}">{{ n }}</td>
+        {% elif colours[a] == colours[b] %}<td class="together" title="{{ a }} and {{ b }} can share a slot"></td>
+        {% else %}<td></td>{% endif %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Why {{ slots_needed }} slots?</h2>
+  <p>These {{ clique | length }} courses all clash with each other, so they need {{ clique | length }} different slots:
+     {{ clique | join(', ') }}.
+     {% if clique | length == slots_needed %}Graph colouring also needs {{ slots_needed }}, so no timetable can use fewer slots.
+     {% else %}Graph colouring (DSATUR) needs {{ slots_needed }} for the whole table.{% endif %}
+     The green blocks are the groups of papers that share a colour.</p>
+  <p>The real timetable uses more slots than this, so that students get gaps between their papers.</p>
+</div>
+{% else %}
+<div class="panel empty"><h2>No registrations yet</h2><p>Register students for courses first.</p></div>
+{% endif %}
+{% endblock %}

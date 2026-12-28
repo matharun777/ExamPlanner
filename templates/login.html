@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<div class="login">
+  <section class="login-intro">
+    <h1>Exam timetable and seating</h1>
+    <p>Students can see the date, hall and seat of every paper here once the exam cell has
+       published the timetable.</p>
+    {# decoration: a small timetable, one colour for each department #}
+    <div class="mini-grid" aria-hidden="true">
+      {% for row in ['CM.E', 'E.CM', 'MEC.', 'C.ME', '.CEM'] %}
+        {% for cell in row %}<span class="{{ {'C': 'cse', 'E': 'ece', 'M': 'mee', '.': 'free'}[cell] }}"></span>{% endfor %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <form method="post" class="panel login-form">
+    <h2>Log in</h2>
+    <input type="hidden" name="token" value="{{ token }}">
+    <label for="username">Roll number or username</label>
+    <input id="username" name="username" autocomplete="username" required autofocus>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="primary">Log in</button>
+  </form>
+</div>
+{% endblock %}

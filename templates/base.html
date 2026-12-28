@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | ExamPlanner</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}">ExamPlanner</a>
+  <span class="college">{{ college }}</span>
+  {% if g.user %}
+  <div class="account">
+    <span class="who">{{ g.user.name or 'Exam cell' }}</span>
+    <a href="{{ url_for('auth.change_password') }}">Password</a>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="token" value="{{ token }}">
+      <button class="link">Log out</button>
+    </form>
+  </div>
+  {% endif %}
+  {% if g.user and g.user.role == 'admin' %}
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  {% endif %}
+</header>
+
+<div class="layout">
+  {% if g.user and g.user.role == 'admin' %}
+  <nav id="menu" class="sidebar" aria-label="Exam cell">
+    {% for endpoint, label in [
+        ('admin.dashboard', 'Dashboard'), ('admin.timetable', 'Timetable'),
+        ('admin.seating', 'Seating plan'), ('admin.clashes', 'Clash table'),
+        ('admin.students', 'Students'), ('admin.courses', 'Courses'),
+        ('admin.halls', 'Halls'), ('admin.period', 'Exam period')] %}
+    <a href="{{ url_for(endpoint) }}"
+       {%- if request.endpoint == endpoint or (endpoint == 'admin.students' and request.endpoint == 'admin.student') %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+
+  <main id="main">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="message {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Students</h1>
+  <div class="actions">
+    <label for="table-search">Search</label>
+    <input id="table-search" type="search" placeholder="Name, roll number or department">
+    <span id="table-count" class="note" aria-live="polite">{{ students | length }} students</span>
+  </div>
+</div>
+
+<details class="panel">
+  <summary>Add a student</summary>
+  <form method="post" class="fields">
+    <input type="hidden" name="token" value="{{ token }}">
+    <label>Roll number <input name="roll_no" required pattern="[0-9]{2}[A-Za-z]{3}[0-9]{3}" placeholder="25CSE001" title="Two digits, three letters, three digits"></label>
+    <label>Name <input name="name" required maxlength="60"></label>
+    <label>Department
+      <select name="dept_code">{% for d in departments %}<option value="{{ d.dept_code }}">{{ d.dept_code }}</option>{% endfor %}</select></label>
+    <label>Semester <input name="semester" type="number" min="1" max="8" value="1" required></label>
+    <button class="primary">Add student</button>
+  </form>
+  <p class="note">The student can log in with the roll number. The first password is student123.</p>
+</details>
+
+<div class="panel scroll">
+<table class="list" id="list">
+  <thead><tr><th>Roll number</th><th>Name</th><th>Department</th><th class="number">Semester</th><th class="number">Papers</th><th class="number">Arrears</th></tr></thead>
+  <tbody>
+    {% for s in students %}
+    <tr>
+      <td><a href="{{ url_for('admin.student', roll=s.roll_no) }}">{{ s.roll_no }}</a></td>
+      <td>{{ s.name }}</td><td>{{ s.dept_code }}</td>
+      <td class="number">{{ s.semester }}</td><td class="number">{{ s.courses }}</td>
+      <td class="number">{{ s.arrears or '' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

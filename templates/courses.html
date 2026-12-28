@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Courses</h1>
+  <div class="actions">
+    <label for="table-search">Search</label>
+    <input id="table-search" type="search" placeholder="Code or title">
+    <span id="table-count" class="note" aria-live="polite">{{ courses | length }} courses</span>
+  </div>
+</div>
+
+<details class="panel">
+  <summary>Add a course</summary>
+  <form method="post" class="fields">
+    <input type="hidden" name="token" value="{{ token }}">
+    <label>Course code <input name="course_code" required pattern="[A-Za-z0-9]{4,10}" title="4 to 10 letters and digits"></label>
+    <label>Title <input name="title" required maxlength="80"></label>
+    <label>Department
+      <select name="dept_code">{% for d in departments %}<option value="{{ d.dept_code }}">{{ d.dept_code }}</option>{% endfor %}</select></label>
+    <label>Semester <input name="semester" type="number" min="1" max="8" value="1" required></label>
+    <button class="primary">Add course</button>
+  </form>
+</details>
+
+<div class="panel scroll">
+<table class="list" id="list">
+  <thead><tr><th>Code</th><th>Title</th><th>Department</th><th class="number">Semester</th><th class="number">Students</th><th><span class="hidden">Delete</span></th></tr></thead>
+  <tbody>
+    {% for c in courses %}
+    <tr>
+      <td>{{ c.course_code }}</td><td>{{ c.title }}</td><td>{{ c.dept_code }}</td>
+      <td class="number">{{ c.semester }}</td><td class="number">{{ c.strength }}</td>
+      <td class="right">
+        <form method="post" action="{{ url_for('admin.delete_course', code=c.course_code) }}"
+              data-confirm="Delete {{ c.course_code }}? Its registrations, exam and seats are deleted too.">
+          <input type="hidden" name="token" value="{{ token }}">
+          <button class="link">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

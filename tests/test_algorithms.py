@@ -129,6 +129,15 @@ def test_gaps_are_used_when_a_paper_is_too_big():
     assert same_paper_pairs(seats) > 0
 
 
+def test_shift_gives_other_seats():
+    papers = {"DBMS": rolls("A", 20), "Calculus": rolls("B", 15)}
+    halls = [Hall("H1", 8, 6)]
+    first = {s[3]: s[:3] for s in plan_seating(papers, halls)}
+    second = {s[3]: s[:3] for s in plan_seating(papers, halls, shift=7)}
+    assert first.keys() == second.keys()
+    assert first["A001"] != second["A001"]
+
+
 def test_error_when_seats_are_not_enough():
     with pytest.raises(NotEnoughSeats):
         plan_seating({"DBMS": rolls("A", 10)}, [Hall("H1", 3, 3)])

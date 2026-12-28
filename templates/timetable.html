@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Timetable{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Timetable</h1>
+    <p>{{ settings.exam_name }}</p>
+  </div>
+  <span class="stamp {{ 'published' if settings.published else 'draft' }}">{{ 'Published' if settings.published else 'Draft' }}</span>
+  <div class="actions">
+    <form method="post" action="{{ url_for('admin.generate') }}"
+          {% if days %}data-confirm="Generate again? The present timetable and seating plan will be replaced."{% endif %}>
+      <input type="hidden" name="token" value="{{ token }}">
+      <button {% if not days %}class="primary"{% endif %}>{{ 'Generate again' if days else 'Generate timetable' }}</button>
+    </form>
+    {% if days %}
+    <button type="button" data-print>Print</button>
+    <form method="post" action="{{ url_for('admin.publish') }}">
+      <input type="hidden" name="token" value="{{ token }}">
+      <button class="primary">{{ 'Take back' if settings.published else 'Publish' }}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if days %}
+<p id="move-help" class="note" aria-live="polite">Click a paper to see where it can be moved.</p>
+
+<div class="scroll">
+<table id="timetable" class="timetable" data-options="{{ url_for('admin.options', code='CODE') }}">
+  <thead>
+    <tr>
+      <th scope="col">Date</th>
+      {% for code, time in sessions.items() %}
+      <th scope="col">{{ code }} <span>{{ time }}</span></th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for exam_date, slots in days.items() %}
+    <tr>
+      <th scope="row">{{ exam_date | day }}</th>
+      {% for code in sessions %}
+      <td data-slot="{{ slots[code].slot_id }}">
+        {% for e in slots[code].exams %}
+        <button type="button" class="paper {{ e.dept_code | lower }}" data-code="{{ e.course_code }}" aria-pressed="false">
+          <strong>{{ e.course_code }}</strong> <span>{{ e.title }}</span> <small>{{ e.strength }}</small>
+        </button>
+        {% endfor %}
+      </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<p class="legend">
+  <span class="paper cse">CSE</span> <span class="paper ece">ECE</span> <span class="paper mee">MEE</span>
+  The small number is the number of students. Common papers have the colour of the department that conducts them.
+</p>
+
+<form id="move-form" method="post" action="{{ url_for('admin.move') }}" hidden>
+  <input type="hidden" name="token" value="{{ token }}">
+  <input type="hidden" name="course_code">
+  <input type="hidden" name="slot_id">
+</form>
+{% else %}
+<div class="panel empty">
+  <h2>No timetable yet</h2>
+  <p>Check the <a href="{{ url_for('admin.period') }}">exam period</a> and the <a href="{{ url_for('admin.halls') }}">halls</a>, then generate it.</p>
+</div>
+{% endif %}
+{% endblock %}

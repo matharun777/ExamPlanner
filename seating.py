@@ -43,13 +43,19 @@ def take_course(heap, avoid):
     return chosen
 
 
-def plan_seating(students_by_course, halls):
+def plan_seating(students_by_course, halls, shift=0):
     """
     students_by_course: {course: [roll numbers]}
+    shift: begin with a later roll number, so that nobody gets the same seat in every exam
     Returns a list of (hall_no, row, col, roll_no, course). Rows and columns start at 1.
     """
-    # reversed, so that pop() from the end gives the lowest roll number first
-    waiting = {c: sorted(rolls, reverse=True) for c, rolls in students_by_course.items() if rolls}
+    waiting = {}
+    for course, rolls in students_by_course.items():
+        if rolls:
+            rolls = sorted(rolls)
+            start = shift % len(rolls)
+            # reversed, so that pop() from the end gives the first student
+            waiting[course] = (rolls[start:] + rolls[:start])[::-1]
     total = sum(len(rolls) for rolls in waiting.values())
     capacity = sum(h.capacity for h in halls)
     if total > capacity:

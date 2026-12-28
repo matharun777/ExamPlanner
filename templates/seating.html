@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Seating plan{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Seating plan</h1>
+    {% if slot %}<p>{{ slot.exam_date | day }}, {{ slot.session }} ({{ sessions[slot.session] }})</p>{% endif %}
+  </div>
+  {% if slot %}
+  <div class="actions">
+    <form method="get">
+      <label for="slot-select">Slot</label>
+      <select id="slot-select" name="slot">
+        {% for s in slots %}
+        <option value="{{ s.slot_id }}" {% if s.slot_id == slot.slot_id %}selected{% endif %}>{{ s.exam_date | day }}, {{ s.session }}: {{ s.students }} students</option>
+        {% endfor %}
+      </select>
+      <noscript><button>Show</button></noscript>
+    </form>
+    <button type="button" data-print>Print</button>
+  </div>
+  {% endif %}
+</div>
+
+{% if slot %}
+<ul class="papers">
+  {% for p in papers %}
+  <li><span class="swatch shade{{ shade[p.course_code] }}"></span> <strong>{{ p.course_code }}</strong> {{ p.title }} <small>{{ p.strength }}</small></li>
+  {% endfor %}
+</ul>
+
+{% for h in halls %}
+<section class="panel hall">
+  <h2>Hall {{ h.hall_no }} <small>{{ h.block }}, {{ h.seated }} of {{ h.seat_rows * h.seat_cols }} seats used</small></h2>
+  <div class="scroll">
+  <table class="seats">
+    <thead>
+      <tr><th></th><th class="front" colspan="{{ h.seat_cols }}">Front of the hall</th></tr>
+      <tr><th scope="col">Row</th>{% for c in range(1, h.seat_cols + 1) %}<th scope="col">{{ 'ABCDEFGHIJKL'[c - 1] }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for r in range(1, h.seat_rows + 1) %}
+      <tr>
+        <th scope="row">{{ r }}</th>
+        {% for c in range(1, h.seat_cols + 1) %}
+        {% set t = seats.get((h.hall_no, r, c)) %}
+        {% if t %}<td class="shade{{ shade[t.course_code] }}">{{ t.roll_no }}<small>{{ t.course_code }}</small></td>
+        {% else %}<td class="free">free</td>{% endif %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+{% else %}
+<div class="panel empty">
+  <h2>No seating plan yet</h2>
+  <p>It is made together with the <a href="{{ url_for('admin.timetable') }}">timetable</a>.</p>
+</div>
+{% endif %}
+{% endblock %}

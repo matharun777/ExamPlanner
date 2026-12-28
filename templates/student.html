@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ student.roll_no }}{% endblock %}
+
+{% block content %}
+<p class="back"><a href="{{ url_for('admin.students') }}">All students</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ student.name }}</h1>
+    <p>{{ student.roll_no }}, {{ student.dept_code }}, semester {{ student.semester }}</p>
+  </div>
+  <div class="actions">
+    <form method="post" action="{{ url_for('admin.delete_student', roll=student.roll_no) }}"
+          data-confirm="Delete {{ student.roll_no }} with all registrations and seats?">
+      <input type="hidden" name="token" value="{{ token }}">
+      <button class="danger">Delete student</button>
+    </form>
+  </div>
+</div>
+
+<div class="panel scroll">
+<h2>Registered papers</h2>
+<table class="list">
+  <thead><tr><th>Code</th><th>Title</th><th>Type</th><th>Exam</th><th><span class="hidden">Drop</span></th></tr></thead>
+  <tbody>
+    {% for r in registered %}
+    <tr>
+      <td>{{ r.course_code }}</td><td>{{ r.title }}</td>
+      <td>{% if r.reg_type == 'Arrear' %}<span class="tag">Arrear</span>{% else %}Regular{% endif %}</td>
+      <td>{% if r.exam_date %}{{ r.exam_date | day }}, {{ r.session }}{% else %}Not scheduled{% endif %}</td>
+      <td class="right">
+        <form method="post" action="{{ url_for('admin.drop', roll=student.roll_no) }}">
+          <input type="hidden" name="token" value="{{ token }}">
+          <input type="hidden" name="course_code" value="{{ r.course_code }}">
+          <button class="link">Drop</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">Not registered for any paper yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<form method="post" class="panel fields" action="{{ url_for('admin.register', roll=student.roll_no) }}">
+  <input type="hidden" name="token" value="{{ token }}">
+  <label>Course
+    <select name="course_code">{% for c in others %}<option value="{{ c.course_code }}">{{ c.course_code }} {{ c.title }}</option>{% endfor %}</select></label>
+  <label>Type
+    <select name="reg_type"><option>Regular</option><option>Arrear</option></select></label>
+  <button class="primary">Register</button>
+</form>
+{% endblock %}

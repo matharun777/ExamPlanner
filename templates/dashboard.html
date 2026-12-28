@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% macro result(ok, text, value, warning=false) %}
+<li class="{{ 'ok' if ok else ('warn' if warning else 'bad') }}">
+  <span class="mark" aria-hidden="true">{{ '✓' if ok else '!' }}</span>
+  <span>{{ text }}</span>
+  <strong>{{ value }}</strong>
+</li>
+{% endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ settings.exam_name }}</h1>
+    {% if slots %}
+    <p>{{ slots[0].exam_date | day }} to {{ slots[-1].exam_date | day }}</p>
+    {% else %}
+    <p>No timetable has been generated yet.</p>
+    {% endif %}
+  </div>
+  <span class="stamp {{ 'published' if settings.published else 'draft' }}">{{ 'Published' if settings.published else 'Draft' }}</span>
+</div>
+
+<dl class="figures">
+  <div><dt>Students</dt><dd>{{ counts.students }}</dd></div>
+  <div><dt>Courses</dt><dd>{{ counts.courses }}</dd></div>
+  <div><dt>Registrations</dt><dd>{{ counts.registrations }}</dd></div>
+  <div><dt>Seats in {{ counts.halls }} halls</dt><dd>{{ seats }}</dd></div>
+</dl>
+
+<div class="columns">
+  <section class="panel">
+    <h2>Timetable check</h2>
+    {% if check.exams %}
+    <ul class="checks">
+      {{ result(check.unscheduled == 0, 'Papers without a slot', check.unscheduled) }}
+      {{ result(check.clashes == 0, 'Students with two papers at the same time', check.clashes) }}
+      {{ result(check.unseated == 0, 'Students without a seat', check.unseated) }}
+      {{ result(check.side_by_side == 0, 'Neighbouring seats with the same paper', check.side_by_side, true) }}
+      {{ result(check.same_day == 0, 'Students with two papers on one day', check.same_day, true) }}
+    </ul>
+    <p class="note">The first three must be 0 before the timetable can be published.</p>
+    {% else %}
+    <p>Set the <a href="{{ url_for('admin.period') }}">exam period</a>, then generate the timetable.</p>
+    <form method="post" action="{{ url_for('admin.generate') }}">
+      <input type="hidden" name="token" value="{{ token }}">
+      <button class="primary">Generate timetable</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Students in each slot</h2>
+    {% if slots %}
+    <table class="bars">
+      <caption class="hidden">Number of students writing in each slot, out of {{ seats }} seats</caption>
+      {% for s in slots %}
+      <tr>
+        <th scope="row"><a href="{{ url_for('admin.seating', slot=s.slot_id) }}">{{ s.exam_date | day }}, {{ s.session }}</a></th>
+        <td><span class="bar" style="width: {{ (100 * s.students / seats) | round(1) }}%"></span></td>
+        <td class="number">{{ s.students }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <p class="note">A full bar would be all {{ seats }} seats.</p>
+    {% else %}
+    <p>The slots appear here after the timetable is generated.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

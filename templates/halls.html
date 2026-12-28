@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Halls{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Halls</h1>
+    <p>{{ halls | sum(attribute='seats') }} seats in {{ halls | length }} halls</p>
+  </div>
+</div>
+
+<form method="post" class="panel fields">
+  <input type="hidden" name="token" value="{{ token }}">
+  <label>Hall number <input name="hall_no" required pattern="[A-Za-z0-9]{2,8}" title="2 to 8 letters and digits"></label>
+  <label>Block and floor <input name="block" required maxlength="60"></label>
+  <label>Rows <input name="seat_rows" type="number" min="1" max="20" value="8" required></label>
+  <label>Columns <input name="seat_cols" type="number" min="1" max="12" value="6" required></label>
+  <button class="primary">Add hall</button>
+</form>
+
+<div class="panel scroll">
+<table class="list">
+  <thead><tr><th>Hall</th><th>Block and floor</th><th class="number">Rows</th><th class="number">Columns</th><th class="number">Seats</th><th><span class="hidden">Delete</span></th></tr></thead>
+  <tbody>
+    {% for h in halls %}
+    <tr>
+      <td>{{ h.hall_no }}</td><td>{{ h.block }}</td>
+      <td class="number">{{ h.seat_rows }}</td><td class="number">{{ h.seat_cols }}</td><td class="number">{{ h.seats }}</td>
+      <td class="right">
+        <form method="post" action="{{ url_for('admin.delete_hall', hall_no=h.hall_no) }}"
+              data-confirm="Delete hall {{ h.hall_no }}? The seating plan will be made again with the other halls.">
+          <input type="hidden" name="token" value="{{ token }}">
+          <button class="link">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No halls yet. Add the first one above.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

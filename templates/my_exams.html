@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}My exams{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ settings.exam_name }}</h1>
+    <p>{{ student.name }}, {{ student.roll_no }}</p>
+    <p>{{ student.dept_name }}, semester {{ student.semester }}</p>
+  </div>
+  {% if exams %}
+  <div class="actions"><button type="button" class="primary" data-print>Print</button></div>
+  {% endif %}
+</div>
+
+{% if exams %}
+{% if upcoming %}
+<section class="next">
+  <h2>Next paper: {{ upcoming.title }}</h2>
+  <dl>
+    <div><dt>Date</dt><dd>{{ upcoming.exam_date | day }}</dd></div>
+    <div><dt>Time</dt><dd>{{ sessions[upcoming.session] }}</dd></div>
+    <div><dt>Hall</dt><dd>{{ upcoming.hall_no }}</dd></div>
+    <div><dt>Seat</dt><dd>{{ 'ABCDEFGHIJKL'[upcoming.seat_col - 1] }}{{ upcoming.seat_row }}</dd></div>
+  </dl>
+  <p>{{ upcoming.block }}</p>
+</section>
+{% endif %}
+
+<div class="panel scroll">
+<table class="list">
+  <thead><tr><th>Date</th><th>Session</th><th>Course</th><th>Hall</th><th>Seat</th></tr></thead>
+  <tbody>
+    {% for e in exams %}
+    <tr>
+      <td>{{ e.exam_date | day }}</td>
+      <td>{{ e.session }} <small>{{ sessions[e.session] }}</small></td>
+      <td>{{ e.course_code }} {{ e.title }}{% if e.reg_type == 'Arrear' %} <span class="tag">Arrear</span>{% endif %}</td>
+      <td>{{ e.hall_no }} <small>{{ e.block }}</small></td>
+      <td>{{ 'ABCDEFGHIJKL'[e.seat_col - 1] }}{{ e.seat_row }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="note">The letter in the seat number is the column and the digit is the row, counted from the front.</p>
+{% else %}
+<div class="panel empty">
+  <h2>The timetable is not published yet</h2>
+  <p>Your dates, halls and seats will appear here when the exam cell publishes it.</p>
+</div>
+{% endif %}
+{% endblock %}
